@@ -9,6 +9,17 @@
         "imageUrl":  "https://raw.githubusercontent.com/Moonfin-Client/Plugin/master/Jellyfin/backend/assets/logo.png",
         "versions":  [
                          {
+                             "version":  "3.1.1.2",
+                             "changelog":  "The Tmdb Details route now gives each season\u0027s own poster, episode count and first air date, and the Season route gives the season\u0027s poster, so the TV app can show season posters. Nothing else changed since 3.1.1.1.",
+                             "targetAbi":  "10.10.0.0",
+                             "sourceUrl":  "https://github.com/Licaa21/Plugin/releases/download/fork-v3.1.1.2/Moonfin.Server-3.1.1.2.zip",
+                             "checksum":  "87FDFCB75A63C9B1EFA18504DF6DC9F7",
+                             "timestamp":  "2026-12-07T18:28:06",
+                             "dependencies":  [
+
+                                              ]
+                         },
+                         {
                              "version":  "3.1.1.1",
                              "changelog":  "Merged upstream\u0027s Moonbase 3.1.1: themes v2, every Sonarr and Radarr server Seerr lists for the calendar and download queue, the access schedule route, an admin switch for the hosted push relay, JustWatch and TMDB discover rows, a carousel row style and 24 new synced settings. The IMDb Top English chart and its setting are gone, as upstream removed them. The web app in the download is upstream\u0027s 3.1.1.",
                              "targetAbi":  "10.10.0.0",
