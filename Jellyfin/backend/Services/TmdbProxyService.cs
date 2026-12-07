@@ -67,7 +67,7 @@ public sealed class TmdbProxyService
                     foreach (var season in seasons.EnumerateArray())
                     {
                         w.WriteStartObject();
-                        Copy(w, season, "season_number", "name");
+                        Copy(w, season, "season_number", "name", "poster_path", "episode_count", "air_date");
                         w.WriteEndObject();
                     }
                 }
@@ -100,7 +100,7 @@ public sealed class TmdbProxyService
             root => root.TryGetProperty("episodes", out var e) && e.ValueKind == JsonValueKind.Array,
             (w, root) =>
             {
-                Copy(w, root, "season_number", "name", "overview");
+                Copy(w, root, "season_number", "name", "overview", "poster_path");
                 w.WriteStartArray("episodes");
                 foreach (var episode in root.GetProperty("episodes").EnumerateArray())
                 {

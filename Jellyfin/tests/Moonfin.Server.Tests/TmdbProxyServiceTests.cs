@@ -19,7 +19,7 @@ public class TmdbProxyServiceTests
     private const string TvDetails = """
         {"id":1399,"name":"Game of Thrones","original_name":"Game of Thrones","overview":"Nine noble families.","tagline":"Winter is coming.",
          "genres":[{"id":1,"name":"Drama"}],"popularity":99.5,
-         "seasons":[{"season_number":0,"name":"Specials","episode_count":9,"id":5},{"season_number":1,"name":"Season 1","episode_count":10,"id":6}],
+         "seasons":[{"season_number":0,"name":"Specials","episode_count":9,"id":5,"poster_path":null,"air_date":null,"vote_average":0},{"season_number":1,"name":"Season 1","episode_count":10,"id":6,"poster_path":"/s1.jpg","air_date":"2011-04-17","overview":"First."}],
          "next_episode_to_air":{"season_number":9,"episode_number":3,"air_date":"2030-01-02","name":"Three","id":77,"runtime":50}}
         """;
 
@@ -57,7 +57,13 @@ public class TmdbProxyServiceTests
         var seasons = root.GetProperty("seasons").EnumerateArray().ToList();
         Assert.Equal(2, seasons.Count);
         Assert.Equal("Season 1", seasons[1].GetProperty("name").GetString());
-        Assert.False(seasons[1].TryGetProperty("episode_count", out _));
+        Assert.Equal("/s1.jpg", seasons[1].GetProperty("poster_path").GetString());
+        Assert.Equal(10, seasons[1].GetProperty("episode_count").GetInt32());
+        Assert.Equal("2011-04-17", seasons[1].GetProperty("air_date").GetString());
+        Assert.Equal(JsonValueKind.Null, seasons[0].GetProperty("poster_path").ValueKind);
+        Assert.Equal(9, seasons[0].GetProperty("episode_count").GetInt32());
+        Assert.False(seasons[1].TryGetProperty("overview", out _));
+        Assert.False(seasons[1].TryGetProperty("id", out _));
 
         var next = root.GetProperty("next_episode_to_air");
         Assert.Equal(9, next.GetProperty("season_number").GetInt32());
@@ -148,7 +154,8 @@ public class TmdbProxyServiceTests
         Assert.Equal(1, root.GetProperty("season_number").GetInt32());
         Assert.Equal("Season 1", root.GetProperty("name").GetString());
         Assert.Equal("First.", root.GetProperty("overview").GetString());
-        Assert.False(root.TryGetProperty("poster_path", out _));
+        Assert.Equal("/p.jpg", root.GetProperty("poster_path").GetString());
+        Assert.False(root.TryGetProperty("_id", out _));
 
         var episode = root.GetProperty("episodes")[0];
         Assert.Equal(1, episode.GetProperty("episode_number").GetInt32());
