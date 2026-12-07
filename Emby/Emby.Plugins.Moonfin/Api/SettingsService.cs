@@ -63,6 +63,13 @@ namespace Emby.Plugins.Moonfin.Api
             return true;
         }
 
+        /// <summary>
+        /// Ping's recordingOwnersSupported: the setting, but only once the owners service runs, so a
+        /// client that pings during startup isn't sent to endpoints that would answer 503.
+        /// </summary>
+        internal static bool RecordingOwnersSupported(PluginConfiguration? config, bool serviceReady) =>
+            serviceReady && (config?.LiveTvRecordingOwners ?? true);
+
         public object Get(GetPingRequest request)
         {
             var config = Plugin.Instance?.Configuration;
@@ -91,6 +98,9 @@ namespace Emby.Plugins.Moonfin.Api
                 // Older plugins leave this out, so the app shows an outside title with only what
                 // its list carried.
                 tmdbDetailsSupported = true,
+                // Older plugins leave this out, so the app doesn't offer the JustWatch and TMDB
+                // discover rows.
+                discoverChartsSupported = true,
                 // Older plugins leave this out, which the app reads as false and hides the
                 // messages button.
                 messagesSupported = true,
@@ -98,6 +108,7 @@ namespace Emby.Plugins.Moonfin.Api
                 smartSearchEnabled = config?.SmartSearchEnabled ?? false,
                 recommendationsSupported = config?.RecommendationsProviderEnabled ?? true,
                 incompleteRecordingsSupported = config?.LiveTvDetectIncompleteRecordings ?? true,
+                recordingOwnersSupported = RecordingOwnersSupported(config, PluginServices.RecordingOwners != null),
                 extendedCompleteShowingsSupported = config?.LiveTvDetectIncompleteRecordings ?? true,
                 clientLogSupported = config?.EnableClientLogUpload ?? false,
                 calendarAvailable = seerrEnabled
@@ -108,6 +119,8 @@ namespace Emby.Plugins.Moonfin.Api
                 calendarReminders = true,
                 // Older plugins leave this out, so the app shows no download queue details.
                 arrQueueAvailable = seerrEnabled && !string.IsNullOrEmpty(config?.GetEffectiveSeerrUrl()),
+                // Older plugins leave this out, which the app reads as true.
+                pushSupported = config?.PushEnabled ?? false,
                 defaultSettings = MoonfinSettingsService.AdminDefaultsFor(request.Profile, config)
             });
         }
@@ -817,11 +830,12 @@ namespace Emby.Plugins.Moonfin.Api
             return names.Count > 0 ? names : null;
         }
 
-        private static int ResolveBackdropBlur(MoonfinSettingsProfile profile)
+        // detailsScreenBlur is the field every current app syncs. detailsBackdropBlur only comes
+        // from older clients, and Smart-TV still pushes a stale one.
+        internal static int ResolveBackdropBlur(MoonfinSettingsProfile profile)
         {
-            if (profile.DetailsBackdropBlur.HasValue) return profile.DetailsBackdropBlur.Value;
             if (!string.IsNullOrWhiteSpace(profile.DetailsScreenBlur) && int.TryParse(profile.DetailsScreenBlur, out var v)) return v;
-            return 0;
+            return profile.DetailsBackdropBlur ?? 0;
         }
 
         private static bool HasBackdropImage(BaseItem item) => item.GetImageInfo(ImageType.Backdrop, 0) != null;
