@@ -146,7 +146,7 @@ public sealed class ClientDefaultsTests : IDisposable
         // The TV app uses these for Modern cards as well, so no row style hides them, and it offers five artwork types.
         var html = Page();
 
-        var rule = html.Split('\n').Single(l => l.Contains("parent: 'DefaultHomeRowsStyle', off: ['v2']"));
+        var rule = html.Split('\n').Single(l => l.Contains("parent: 'DefaultHomeRowsStyle', off: ['v2', 'carousel']"));
         Assert.DoesNotContain("DefaultHomeImageTypeContinueWatching", rule);
         Assert.DoesNotContain("DefaultHomeRowsImageTypeOverride", rule);
 

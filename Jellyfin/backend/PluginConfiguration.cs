@@ -74,6 +74,12 @@ public class PluginConfiguration : BasePluginConfiguration, IGamesConfig
     public int CalendarCacheMinutes { get; set; } = 5;
 
     /// <summary>
+    /// Also reads the 4K Sonarr and Radarr servers set up in Seerr for the calendar. When Seerr has
+    /// only 4K servers for Sonarr or for Radarr, those are read either way.
+    /// </summary>
+    public bool ArrInclude4kServers { get; set; } = true;
+
+    /// <summary>
     /// Tells the requester and every admin when a Radarr or Sonarr download for a request gets stuck.
     /// </summary>
     public bool StuckDownloadNotify { get; set; }
@@ -100,11 +106,6 @@ public class PluginConfiguration : BasePluginConfiguration, IGamesConfig
     /// can show them as home rows. Uses the server-wide MDBList key above.
     /// </summary>
     public bool MdblistOfficialListsEnabled { get; set; } = true;
-
-    /// <summary>
-    /// Fetch and cache IMDb lists (curated charts) on a schedule so clients can show them as home rows.
-    /// </summary>
-    public bool ImdbListsEnabled { get; set; } = true;
 
     /// <summary>
     /// Maximum number of items cached per official list. Caps cache size and API calls
@@ -150,6 +151,9 @@ public class PluginConfiguration : BasePluginConfiguration, IGamesConfig
     /// recording settings only act while this is on.
     /// </summary>
     public bool LiveTvDetectIncompleteRecordings { get; set; } = true;
+
+    /// <summary>Tracks which users own each Live TV timer, series rule and recording, for My Recordings.</summary>
+    public bool LiveTvRecordingOwners { get; set; } = true;
 
     /// <summary>
     /// When a Live TV recording comes out incomplete, schedule the earliest later showing of the
@@ -343,6 +347,12 @@ public class PluginConfiguration : BasePluginConfiguration, IGamesConfig
     public string PushRelayUrl { get; set; } = "https://push.moonfin.io/send";
 
     /// <summary>
+    /// Whether push may go through the hosted relay. When off, push only works with a service
+    /// account configured.
+    /// </summary>
+    public bool PushRelayEnabled { get; set; } = true;
+
+    /// <summary>
     /// Optional override for the relay app key, for anyone running their own relay. When empty
     /// the key stamped into the build is used. This is a secret and is never logged.
     /// </summary>
@@ -366,12 +376,12 @@ public class PluginConfiguration : BasePluginConfiguration, IGamesConfig
         !string.IsNullOrWhiteSpace(FcmServiceAccountJson);
 
     /// <summary>
-    /// True when push can run: either a service account (direct self-hosted send) or a usable
-    /// relay key (hosted default send) is available.
+    /// True when push can run: either a service account (direct self-hosted send) or the relay
+    /// is turned on and has a usable key (hosted default send).
     /// </summary>
     public bool PushEnabled =>
         HasServiceAccount ||
-        GetRelayAppKey() != null;
+        (PushRelayEnabled && GetRelayAppKey() != null);
 
     /// <summary>
     /// Resolves the effective service-account JSON, preferring the file path when set.
